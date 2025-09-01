@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -37,8 +38,9 @@ public class JwtService {
         }
     }
 
-    public String generateToken(String username) {
+    public String generateToken(String username, String mac) {
         Map<String, Object> claims = new HashMap<>();
+        claims.put("mac_address", mac);
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(username)
@@ -46,6 +48,16 @@ public class JwtService {
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 3))
                 .signWith(getKey(), SignatureAlgorithm.HS256).compact();
     }
+//    public String generateToken(String username, String ip) {
+//        Map<String, Object> claims = new HashMap<>();
+//        claims.put("ip_address", ip);
+//        return Jwts.builder()
+//                .setClaims(claims)
+//                .setSubject(username)
+//                .setIssuedAt(new Date(System.currentTimeMillis()))
+//                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 3))
+//                .signWith(getKey(), SignatureAlgorithm.HS256).compact();
+//    }
 
     private Key getKey() {
 
@@ -67,11 +79,40 @@ public class JwtService {
                 .parseClaimsJws(token)
                 .getBody();
     }
-    public boolean validateToken(String token, UserDetails userDetails) {
-        final String userName = extractUserName(token);
-        return (userName.equals(userDetails.getUsername()) &&
-                !isTokenExpired(token));
+    public String getIpAddressFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .setSigningKey(getKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        return (String) claims.get("ip_address");
     }
+    public String getMacAddressFromToken(String token) {
+        Claims claims = Jwts.parser()
+                .setSigningKey(getKey())
+                .build()
+                .parseClaimsJws(token)
+                .getBody();
+        return (String) claims.get("mac_address");
+    }
+//    public boolean validateToken(String token, UserDetails userDetails, String ip) {
+//
+//        final String userName = extractUserName(token);
+//        final String Ip = getIpAddressFromToken(token);
+//        System.out.println(userName + Ip);
+//        return (userName.equals(userDetails.getUsername()) && Ip.equals(ip) &&
+//                !isTokenExpired(token));
+//
+//    }
+public boolean validateToken(String token, UserDetails userDetails, String mac) {
+
+    final String userName = extractUserName(token);
+    final String Mac = getMacAddressFromToken(token);
+    System.out.println(userName + Mac);
+    return (userName.equals(userDetails.getUsername()) && Mac.equals(mac) &&
+            !isTokenExpired(token));
+
+}
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }

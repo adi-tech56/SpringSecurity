@@ -2,6 +2,7 @@ package com.example.SpringSecure.config;
 
 import com.example.SpringSecure.service.JwtService;
 import com.example.SpringSecure.service.MyUserDetailsService;
+import com.example.SpringSecure.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,17 +13,19 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-
+@Component
 public class JwtFilter extends OncePerRequestFilter {
     @Autowired
     ApplicationContext context;
 
     @Autowired
     JwtService jwtService;
-
+    @Autowired
+    UserService service;
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
@@ -35,7 +38,11 @@ public class JwtFilter extends OncePerRequestFilter {
         if (userName != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
             UserDetails userDetails = context.getBean(MyUserDetailsService.class).loadUserByUsername(userName);
-            if (jwtService.validateToken(token, userDetails)) {
+//            String Ip = service.Ip();
+            String Mac = service.Mac();
+//            if (jwtService.validateToken(token, userDetails,Ip))
+            if (jwtService.validateToken(token, userDetails,Mac))
+            {
                 UsernamePasswordAuthenticationToken authToken =
                         new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

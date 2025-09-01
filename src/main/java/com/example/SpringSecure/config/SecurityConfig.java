@@ -36,25 +36,25 @@ package com.example.SpringSecure.config;
 //
 //    @Bean
 //    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-////    http.csrf(customizer -> customizer.disable());
-////    http.authorizeHttpRequests(request -> request.anyRequest().authenticated());
-////    http.formLogin(Customizer.withDefaults());
-////    http.httpBasic(Customizer.withDefaults());
-////    http.sessionManagement(session ->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-////   Customizer<CsrfConfigurer<HttpSecurity>> custCsrf = new Customizer<CsrfConfigurer<HttpSecurity>>() {
-////       @Override
-////       public void customize(CsrfConfigurer<HttpSecurity> Configurer) {
-////Configurer.disable();
-////       }
-////   };
-////   Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> custHttp = new Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry>() {
-////       @Override
-////       public void customize(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry registry) {
-////      registry.anyRequest().authenticated();
-////       }
-////   };
-////   http.csrf(custCsrf);
-////   http.authorizeHttpRequests(custHttp);
+/// /    http.csrf(customizer -> customizer.disable());
+/// /    http.authorizeHttpRequests(request -> request.anyRequest().authenticated());
+/// /    http.formLogin(Customizer.withDefaults());
+/// /    http.httpBasic(Customizer.withDefaults());
+/// /    http.sessionManagement(session ->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+/// /   Customizer<CsrfConfigurer<HttpSecurity>> custCsrf = new Customizer<CsrfConfigurer<HttpSecurity>>() {
+/// /       @Override
+/// /       public void customize(CsrfConfigurer<HttpSecurity> Configurer) {
+/// /Configurer.disable();
+/// /       }
+/// /   };
+/// /   Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry> custHttp = new Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry>() {
+/// /       @Override
+/// /       public void customize(AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry registry) {
+/// /      registry.anyRequest().authenticated();
+/// /       }
+/// /   };
+/// /   http.csrf(custCsrf);
+/// /   http.authorizeHttpRequests(custHttp);
 //        http
 //                .csrf(customizer -> customizer.disable())
 //                .authorizeHttpRequests(request -> request.anyRequest().authenticated())
@@ -86,15 +86,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -105,12 +102,12 @@ public class SecurityConfig {
 
     @Autowired
     private UserDetailsService userDetailsService;
-@Autowired
-private JwtFilter jwtFilter;
+    @Autowired
+    private JwtFilter jwtFilter;
 
     @Bean
     public AuthenticationProvider authProvider() {
-        DaoAuthenticationProvider provider=new DaoAuthenticationProvider();
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(userDetailsService);
 //        provider.setPasswordEncoder(NoOpPasswordEncoder.getInstance());
         provider.setPasswordEncoder(new BCryptPasswordEncoder(12));
@@ -118,16 +115,15 @@ private JwtFilter jwtFilter;
     }
 
 
-
-
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http.csrf(customizer -> customizer.disable())
+        http
+                .csrf(customizer -> customizer.disable())
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("register","login")
+                        .requestMatchers("register", "login")
                         .permitAll()
+//                        .requestMatchers("/students").hasAnyRole("ADMIN", "STUDENT")
                         .anyRequest().authenticated())
 
                 .sessionManagement(
@@ -140,12 +136,6 @@ private JwtFilter jwtFilter;
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
-
-
-
-
-
-
 
 
 }

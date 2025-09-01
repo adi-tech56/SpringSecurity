@@ -22,10 +22,10 @@ public class StudentController {
     public List<Student> getStudents(){
         return students;
     }
-    @GetMapping("csrf-token")
-    public CsrfToken getCsrfToken(HttpServletRequest rq){
-        return (CsrfToken) rq.getAttribute("_csrf");
-    }
+//    @GetMapping("csrf-token")
+//    public CsrfToken getCsrfToken(HttpServletRequest rq){
+//        return (CsrfToken) rq.getAttribute("_csrf");
+//    }
     @PostMapping("students")
     public void addStudent(@RequestBody Student student){
         students.add(student);
